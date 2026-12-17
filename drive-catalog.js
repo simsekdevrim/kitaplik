@@ -1,0 +1,1 @@
+window.DRIVE_CATALOG = {"ok":true,"folderId":"1DJVEc0IAhdboop6Wcu2WsycxMFijOmwQ","folderName":"E-Kitap Arşivi","isSample":false,"syncedAt":"2026-12-17T18:31:11.742Z","totalBooks":0,"categories":[],"books":[]};

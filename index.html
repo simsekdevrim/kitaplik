@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanal Kütüphane — PDF Arşivi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Gezinme Çubuğu -->
+    <header class="topbar">
+      <div class="topbar__inner">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div>
+            <h1 class="brand__title" id="libraryTitle">Sanal Kütüphane</h1>
+            <p class="brand__subtitle" id="librarySubtitle">Google Drive PDF Arşivi</p>
+          </div>
+        </div>
+
+        <div class="topbar__controls">
+          <label class="search-box" aria-label="Kitap veya kategori ara">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Kitap veya kategori ara..."
+              autocomplete="off"
+            />
+          </label>
+
+          <button class="btn btn--ghost" id="viewModeBtn" type="button" title="Raf görünümünü değiştir">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="4" y="4" width="4" height="16" rx="1" />
+              <rect x="10" y="4" width="4" height="16" rx="1" />
+              <rect x="16" y="4" width="4" height="16" rx="1" />
+            </svg>
+            <span id="viewModeLabel">Sırt Dizilimi</span>
+          </button>
+
+          <button class="btn btn--ghost" id="themeToggleBtn" type="button" aria-label="Tema değiştir">
+            <svg class="icon icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+            <svg class="icon icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span id="themeLabel">Koyu Tema</span>
+          </button>
+
+          <button class="btn btn--primary" id="openConnectBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3l8 14H4L12 3z" />
+              <path d="M8.5 17h11" />
+            </svg>
+            <span>Drive Bağla</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kategori Sekmeleri -->
+      <nav class="category-bar" aria-label="Kategoriler">
+        <div class="category-bar__inner" id="categoryTabs"></div>
+      </nav>
+    </header>
+
+    <!-- Durum / Örnek Veri Bilgilendirme Şeridi -->
+    <div class="status-banner" id="statusBanner" hidden>
+      <div class="status-banner__content">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusMessage"></span>
+      </div>
+      <div class="status-banner__actions">
+        <button class="btn btn--sm btn--ghost" id="syncNowBtn" type="button" hidden>Yenile</button>
+        <button class="btn btn--sm btn--primary" id="bannerConnectBtn" type="button">Kendi Drive'ımı Bağla</button>
+      </div>
+    </div>
+
+    <!-- Ana Kütüphane Alanı -->
+    <main class="library-main">
+      <!-- Seçili Kitap 3D Sahnesi -->
+      <section class="spotlight" id="spotlightSection" hidden aria-live="polite">
+        <div class="spotlight__card">
+          <div class="spotlight__stage" id="spotlightStage" title="Sürükleyerek 3D döndürün">
+            <div class="book-3d book-3d--large" id="spotlightBook">
+              <div class="book-face book-face--front" id="spotFront"></div>
+              <div class="book-face book-face--spine" id="spotSpine"></div>
+              <div class="book-face book-face--back" id="spotBack"></div>
+              <div class="book-face book-face--pages"></div>
+              <div class="book-face book-face--top"></div>
+            </div>
+          </div>
+
+          <div class="spotlight__info">
+            <div class="spotlight__meta-top">
+              <span class="badge" id="spotCategory">Kategori</span>
+              <span class="meta-text" id="spotMeta">PDF</span>
+            </div>
+            <h2 class="spotlight__title" id="spotTitle">Kitap Başlığı</h2>
+            <p class="spotlight__filename" id="spotFilename"></p>
+
+            <div class="rotate-controls" role="group" aria-label="Kitap yönü">
+              <span class="rotate-controls__label">Kitap Yönü:</span>
+              <button class="chip chip--active" data-angle="0" type="button">Ön Kapak</button>
+              <button class="chip" data-angle="76" type="button">Sırt</button>
+              <button class="chip" data-angle="180" type="button">Arka Kapak</button>
+              <button class="chip" id="spinBookBtn" type="button">360° Döndür</button>
+            </div>
+
+            <div class="spotlight__actions">
+              <button class="btn btn--primary" id="readPdfBtn" type="button">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M2 6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4a2 2 0 0 1-2-2V6z" />
+                  <path d="M22 6a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6a2 2 0 0 0 2-2V6z" />
+                </svg>
+                <span>PDF'i Sayfada Oku</span>
+              </button>
+              <a class="btn btn--ghost" id="openDriveLink" href="#" target="_blank" rel="noopener noreferrer">
+                Drive'da Aç
+              </a>
+              <a class="btn btn--ghost" id="downloadPdfLink" href="#" target="_blank" rel="noopener noreferrer">
+                İndir
+              </a>
+              <button class="btn btn--ghost spotlight__close" id="closeSpotlightBtn" type="button" aria-label="Seçimi kapat">
+                Kapat
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kategori Rafları -->
+      <section class="shelves" id="shelvesContainer" aria-label="Kitap rafları"></section>
+
+      <!-- Boş Durum -->
+      <div class="empty-state" id="emptyState" hidden>
+        <p class="empty-state__title">Aramanızla eşleşen kitap bulunamadı</p>
+        <p class="empty-state__desc">Arama kelimesini temizleyebilir veya başka bir kategori seçebilirsiniz.</p>
+        <button class="btn btn--ghost" id="resetFilterBtn" type="button">Tüm Kitapları Göster</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- PDF Okuyucu Modalı -->
+  <div class="modal" id="readerModal" hidden role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="modal__backdrop" data-close-modal="readerModal"></div>
+    <div class="modal__dialog modal__dialog--reader">
+      <div class="modal__header">
+        <div>
+          <span class="badge" id="readerCategory">Kategori</span>
+          <h3 class="modal__title" id="readerTitle">PDF Önizleme</h3>
+        </div>
+        <div class="modal__header-actions">
+          <a class="btn btn--sm btn--ghost" id="readerDriveLink" href="#" target="_blank" rel="noopener noreferrer">
+            Yeni Sekmede Aç
+          </a>
+          <button class="btn btn--sm btn--ghost" data-close-modal="readerModal" type="button">Kapat</button>
+        </div>
+      </div>
+      <div class="reader-frame-wrap">
+        <div class="reader-fallback" id="readerFallback" hidden>
+          <p>Bu örnek kitap için doğrudan PDF dosyası bağlı değil. Kendi Drive arşivinizi bağladığınızda tüm PDF'ler burada tam ekran açılır.</p>
+          <button class="btn btn--primary" id="readerConnectBtn" type="button">Drive Arşivimi Bağla</button>
+        </div>
+        <iframe id="readerIframe" title="PDF Okuyucu" allow="autoplay"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Drive Bağlantı Modalı -->
+  <div class="modal" id="connectModal" hidden role="dialog" aria-modal="true" aria-labelledby="connectTitle">
+    <div class="modal__backdrop" data-close-modal="connectModal"></div>
+    <div class="modal__dialog modal__dialog--connect">
+      <div class="modal__header">
+        <div>
+          <h3 class="modal__title" id="connectTitle">Google Drive Arşivini Bağla</h3>
+          <p class="modal__subtitle">Alt klasörler otomatik olarak kategori raflarına dönüştürülür.</p>
+        </div>
+        <button class="btn btn--sm btn--ghost" data-close-modal="connectModal" type="button">Kapat</button>
+      </div>
+
+      <div class="connect-body">
+        <form id="connectForm" class="connect-form">
+          <label class="field">
+            <span class="field__label">Google Drive Klasör ID</span>
+            <input
+              id="folderIdInput"
+              type="text"
+              required
+              value="1DJVEc0IAhdboop6Wcu2WsycxMFijOmwQ"
+              placeholder="Örn: 1DJVEc0IAhdboop6Wcu2WsycxMFijOmwQ"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Google Apps Script Web Uygulaması URL'si</span>
+            <input
+              id="scriptUrlInput"
+              type="url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+            />
+          </label>
+
+          <div class="connect-form__actions">
+            <button class="btn btn--primary" type="submit" id="connectSubmitBtn">Bağlan ve Senkronize Et</button>
+            <button class="btn btn--ghost" type="button" id="loadSampleBtn">Örnek Kütüphaneye Dön</button>
+          </div>
+          <p class="form-feedback" id="connectFeedback" hidden></p>
+        </form>
+
+        <details class="setup-guide" open>
+          <summary>1 Dakikalık Kurulum Rehberi (Google Apps Script)</summary>
+          <ol>
+            <li><a href="https://script.google.com" target="_blank" rel="noopener noreferrer">script.google.com</a> adresini açıp <strong>Yeni proje</strong> oluşturun.</li>
+            <li>Aşağıdaki <strong>Kodu Kopyala</strong> butonuna tıklayıp editördeki kodu tamamen bununla değiştirin.</li>
+            <li>Sağ üstten <strong>Dağıt (Deploy) → Yeni dağıtım</strong> seçip türü <strong>Web uygulaması</strong> yapın.</li>
+            <li><em>Yürütme şekli:</em> <strong>Ben</strong> · <em>Erişimi olan kişiler:</em> <strong>Herkes</strong> seçip dağıtın.</li>
+            <li>Verilen <code>.../exec</code> bağlantısını yukarıdaki alana yapıştırıp <strong>Bağlan ve Senkronize Et</strong>'e basın.</li>
+          </ol>
+          <div class="setup-guide__actions">
+            <button class="btn btn--sm btn--ghost" type="button" id="copyAppsScriptBtn">Apps Script Kodunu Kopyala</button>
+            <label class="btn btn--sm btn--ghost file-btn">
+              JSON İçe Aktar
+              <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
+            </label>
+            <button class="btn btn--sm btn--ghost" type="button" id="exportJsonBtn">Mevcut Kataloğu İndir (JSON)</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <script src="sample-catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
