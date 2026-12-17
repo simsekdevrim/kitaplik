@@ -19,7 +19,8 @@ const DEFAULT_FOLDER_ID = '1DJVEc0IAhdboop6Wcu2WsycxMFijOmwQ';
 function doGet(e) {
   try {
     const params = (e && e.parameter) ? e.parameter : {};
-    const folderId = (params.folderId || DEFAULT_FOLDER_ID).trim();
+    // Güvenlik: yalnızca E-Kitap Arşivi okunur; dışarıdan gelen folderId yok sayılır
+    const folderId = DEFAULT_FOLDER_ID;
     const rootFolder = DriveApp.getFolderById(folderId);
 
     const books = [];

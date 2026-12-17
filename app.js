@@ -1,5 +1,8 @@
 (() => {
   const DEFAULT_FOLDER_ID = '1DJVEc0IAhdboop6Wcu2WsycxMFijOmwQ';
+  // Sitenin herkese otomatik açtığı Drive arşivi (Apps Script web uygulaması)
+  const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzzLDgF0IPDhqNvdsOMRBuhyDr7glOXNdMj5h5IhYeTXPYHR2tEEklRZPAqyIDuDtFY/exec';
+  const getScriptUrl = () => localStorage.getItem('sanal-kutuphane:scriptUrl') || DEFAULT_SCRIPT_URL;
   const STORAGE_KEYS = {
     theme: 'sanal-kutuphane:theme',
     viewMode: 'sanal-kutuphane:viewMode',
@@ -25,7 +28,8 @@
 function doGet(e) {
   try {
     const params = (e && e.parameter) ? e.parameter : {};
-    const folderId = (params.folderId || DEFAULT_FOLDER_ID).trim();
+    // Güvenlik: yalnızca E-Kitap Arşivi okunur; dışarıdan gelen folderId yok sayılır
+    const folderId = DEFAULT_FOLDER_ID;
     const rootFolder = DriveApp.getFolderById(folderId);
 
     const books = [];
@@ -267,7 +271,7 @@ function collectPdfsInFolder(folder, categoryName, books, categorySet, isRoot) {
     } else {
       els.statusDot.classList.add('status-dot--live');
       els.statusMessage.textContent = `Drive arşivi bağlı (${cat.folderName}) · Son eşitleme: ${formatDate(cat.syncedAt)}`;
-      els.syncNowBtn.hidden = !localStorage.getItem(STORAGE_KEYS.scriptUrl);
+      els.syncNowBtn.hidden = !getScriptUrl();
       els.bannerConnectBtn.textContent = 'Bağlantı Ayarları';
     }
   }
@@ -691,7 +695,7 @@ function collectPdfsInFolder(folder, categoryName, books, categorySet, isRoot) {
     });
 
     els.syncNowBtn.addEventListener('click', async () => {
-      const scriptUrl = localStorage.getItem(STORAGE_KEYS.scriptUrl);
+      const scriptUrl = getScriptUrl();
       const folderId = localStorage.getItem(STORAGE_KEYS.folderId) || DEFAULT_FOLDER_ID;
       if (!scriptUrl) {
         openModal('connectModal');
@@ -802,21 +806,46 @@ function collectPdfsInFolder(folder, categoryName, books, categorySet, isRoot) {
     els.viewModeLabel.textContent = state.viewMode === 'spine' ? 'Sırt Dizilimi' : 'Kapak Dizilimi';
 
     els.folderIdInput.value = localStorage.getItem(STORAGE_KEYS.folderId) || DEFAULT_FOLDER_ID;
-    els.scriptUrlInput.value = localStorage.getItem(STORAGE_KEYS.scriptUrl) || '';
+    els.scriptUrlInput.value = getScriptUrl();
 
     bindEvents();
 
+    let shown = false;
     const cachedRaw = localStorage.getItem(STORAGE_KEYS.cachedCatalog);
     if (cachedRaw) {
       try {
         setCatalog(JSON.parse(cachedRaw), false);
-        return;
+        shown = true;
       } catch {
-        // Bozuk önbellekte örnek kataloğa düş
+        // Bozuk önbellek: Drive'dan yüklenecek
       }
     }
 
-    setCatalog(window.SAMPLE_CATALOG, false);
+    // Drive arşivini otomatik yükle (ziyaretçinin bir şey bağlamasına gerek yok)
+    const scriptUrl = getScriptUrl();
+    if (scriptUrl) {
+      if (!shown) {
+        els.libraryTitle.textContent = 'Sanal Kütüphane';
+        els.librarySubtitle.textContent = 'Drive arşivi yükleniyor...';
+      }
+      const folderId = localStorage.getItem(STORAGE_KEYS.folderId) || DEFAULT_FOLDER_ID;
+      fetchFromAppsScript(scriptUrl, folderId)
+        .then((data) => {
+          const keep = state.activeCategory;
+          setCatalog(data, true);
+          if (keep !== 'ALL' && state.catalog.categories.includes(keep)) {
+            state.activeCategory = keep;
+            renderCategoryTabs();
+            renderShelves();
+          }
+        })
+        .catch(() => {
+          if (!shown) setCatalog(window.SAMPLE_CATALOG, false);
+        });
+      return;
+    }
+
+    if (!shown) setCatalog(window.SAMPLE_CATALOG, false);
   }
 
   init();
